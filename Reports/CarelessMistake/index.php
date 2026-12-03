@@ -1,3 +1,17 @@
+<?php
+function cmr_asset(string $relativePath): string
+{
+    $fullPath = __DIR__ . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relativePath);
+    $realPath = realpath($fullPath);
+    $safe = htmlspecialchars($relativePath, ENT_QUOTES, 'UTF-8');
+
+    if ($realPath === false || !is_file($realPath)) {
+        return $safe;
+    }
+
+    return $safe . '?v=' . date('YmdHis', filemtime($realPath));
+}
+?>
 <!doctype html>
 <html lang="en">
   <head>
@@ -6,20 +20,19 @@
     <meta charset="UTF-8" />
     <link
       rel="stylesheet"
-      href="css/bootstrap.min.css"
-      rel="stylesheet"
+      href="<?= cmr_asset('css/bootstrap.min.css') ?>"
       crossorigin="anonymous"
     />
-    <link rel="stylesheet" type="text/css" href="css/font-awesome.css" />
-    <link rel="stylesheet" href="css/careless.css" />
-    <link rel="stylesheet" href="css/boxicons.css" />
-    <link rel="stylesheet" href="../../tailwindcss/output.css" />
+    <link rel="stylesheet" type="text/css" href="<?= cmr_asset('css/font-awesome.css') ?>" />
+    <link rel="stylesheet" href="<?= cmr_asset('css/careless.css') ?>" />
+    <link rel="stylesheet" href="<?= cmr_asset('css/boxicons.css') ?>" />
+    <link rel="stylesheet" href="<?= cmr_asset('../../tailwindcss/output.css') ?>" />
 
-    <script src="js/jquery.js"></script>
-    <script src="js/jquery.inview.min.js"></script>
-    <script src="js/bootstrap.min.js"></script>
-    <script src="js/tableToExcel.js"></script>
-    <script src="js/careless.js"></script>
+    <script src="<?= cmr_asset('js/jquery.js') ?>"></script>
+    <script src="<?= cmr_asset('js/jquery.inview.min.js') ?>"></script>
+    <script src="<?= cmr_asset('js/bootstrap.min.js') ?>"></script>
+    <script src="<?= cmr_asset('js/tableToExcel.js') ?>"></script>
+    <script src="<?= cmr_asset('js/careless.js') ?>"></script>
   </head>
 
   <!-- #region modal -->

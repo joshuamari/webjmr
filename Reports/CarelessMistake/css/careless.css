@@ -208,7 +208,14 @@ table tbody .total td {
 table tbody .total td {
   font-weight: 600;
 }
-table tbody .collapse {
+/* Employee rows use Bootstrap .collapse. Tailwind's .collapse
+   (visibility: collapse) is loaded later and keeps <tr> hidden
+   even after the group row adds .show. */
+#cmrTable tbody tr.collapse {
+  visibility: visible;
+}
+#cmrTable tbody tr.collapse.show {
+  display: table-row;
 }
 .mainTable {
   width: 100%;

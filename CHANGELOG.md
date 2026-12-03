@@ -6,6 +6,26 @@ Newest work sits under **[Unreleased]** until a version is tagged. Dated section
 
 ---
 
+## [1.5.8] - 2026-12-02
+
+Clicking a group row in the Careless Mistakes Report shows that group's employees again.
+
+The report loads the latest styles and scripts instead of a cached copy.
+
+### Fixed
+
+- **Careless Mistakes Report** (`Reports/CarelessMistake/css/careless.css`): clicking a group row opens the employee breakdown. Those rows had stayed hidden after the page styles changed
+
+### Changed
+
+- **Careless Mistakes Report** (`Reports/CarelessMistake/index.php`): the page is served from `index.php`. Styles and scripts use a file-modified timestamp so browsers pick up new files. `index.html` was removed
+
+### Notes
+
+- No migration
+
+---
+
 ## [1.5.7] - 2026-11-27
 
 Monthly Individual Report - Advance can filter by BU in Charge and hide Person in Charge. Each Daily Report entry is its own row on the working record.
