@@ -107,36 +107,28 @@ function hasTOW() {
 }
 
 function setOvertimeOption(available) {
-  const overtimeOption = $('#idMH option[mhid="1"]');
+  let overtimeOption = $('#idMH option[mhid="1"]');
 
-  if (available) {
-    if (overtimeOption.length === 0) {
-      $("#idMH").append('<option mhid="1">Overtime</option>');
-    }
-    return;
+  if (overtimeOption.length === 0) {
+    $("#idMH").append('<option mhid="1">Overtime</option>');
+    overtimeOption = $('#idMH option[mhid="1"]');
   }
 
-  if ($("#idMH").val() === "Overtime") {
+  overtimeOption.prop("disabled", !available);
+
+  if (!available && $("#idMH").val() === "Overtime") {
     $('#idMH option[mhid="0"]').prop("selected", true);
   }
-
-  overtimeOption.remove();
 }
 
 function MHValidation() {
   const projID = $("#idProject option:selected").attr("proj-id");
   const selLoc = $("#idLocation").val() || "KDT";
-  const hideOvertime =
+  const blockOvertime =
     selLoc === "KDT" || selLoc === "WFH" || selLoc === "HWFH";
 
-  if (hideOvertime) {
-    setOvertimeOption(false);
-    $('#idMH option[mhid="0"]').prop("selected", true);
-  } else {
-    setOvertimeOption(true);
-  }
-
   if (projID != AppState.leaveID) {
+    setOvertimeOption(!blockOvertime);
     $("#idMH").prop("disabled", false);
 
     return isWorkDay(selLoc).then((workDay) => {
