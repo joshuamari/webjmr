@@ -78,6 +78,8 @@ body {
   --header-color: #444;
   --lightblue-color: #476f95;
   --green-color: #7bae37;
+  --lightgreen-color: #90c739;
+  --excelgreen: #69a021;
 }
 #toPrint,
 .extra-page {
@@ -104,6 +106,13 @@ th {
 }
 .btn-O:hover {
   background-color: var(--lightblue-color) !important;
+}
+.btn-1 {
+  background-color: var(--lightgreen-color) !important;
+  color: #fff !important;
+}
+.btn-1:hover {
+  background-color: var(--excelgreen) !important;
 }
 
 /* home */
