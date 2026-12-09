@@ -4,16 +4,17 @@
       "version": "1.5.9",
       "date": "2026-12-09",
       "latest": true,
-      "summary": "JMC can mark a user-added project as KHI Direct or KHI Indirect.\n\nExisting user projects stay KHI Direct. Default projects stay KDT Indirect.",
+      "summary": "You can now categorize a project in JMC as either KHI Direct or KHI Indirect.\n\nWhen adding a project, you choose the category. A project from JMC Import is KHI Direct. Projects already in JMC are KHI Direct. The built-in projects, such as Management, Training, and Leave, stay KDT Indirect.",
       "added": [
         {
           "title": "Job Manhour Category",
-          "description": "A new project can be saved as KHI Direct or KHI Indirect. KHI Direct is selected when the add form opens.",
+          "description": "When adding a project in JMC, you choose KHI Direct or KHI Indirect. A project brought in through JMC Import is KHI Direct. You can change the category later.",
           "bullets": [
-            "Choose KHI Direct or KHI Indirect before adding a project",
-            "Edit a user project to switch between KHI Direct and KHI Indirect",
-            "The project list shows the category",
-            "Default projects stay KDT Indirect and cannot be changed"
+            "Choose KHI Direct or KHI Indirect when adding a project in JMC",
+            "A project from JMC Import is KHI Direct",
+            "Change a project from one category to the other when editing it",
+            "Projects already in JMC are KHI Direct",
+            "Built-in projects stay KDT Indirect"
           ]
         }
       ],
