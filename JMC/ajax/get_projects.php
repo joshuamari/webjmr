@@ -38,11 +38,15 @@ if(count($projArr)>0){
         $projOrder = $projs['fldOrder'];
         $projBUIC = $projs['fldBUIC'];
         $projActive = $projs['fldActive'];
+        $projDirect = $projs['fldDirect'];
+        $projKHIIndirect = isset($projs['fldKHIIndirect']) ? $projs['fldKHIIndirect'] : 0;
         $output += ["projName" => $projName];
         $output += ["projID" => $projID];
         $output += ["projOrder" => $projOrder];
         $output += ["projBUIC" => $projBUIC];
         $output += ["projActive" => $projActive];
+        $output += ["projDirect" => $projDirect];
+        $output += ["projKHIIndirect" => $projKHIIndirect];
         array_push($projectsArray, $output);
         // array_push($projects,$projs['fldProject']."||".$projs['fldID']."||".$projs['fldOrder']."||".$projs['fldBUIC']."||".$projs['fldActive']);
     }

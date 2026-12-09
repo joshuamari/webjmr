@@ -153,7 +153,8 @@ $(document).on("click", ".editProj", function () {
   var title = $(getTR[1]).text();
   var order = $(getTR[2]).text();
   var buic = $(getTR[3]).text();
-  var getTD = getTR[5];
+  var category = $(getTR[4]).text().trim();
+  var getTD = getTR[6];
 
   $(getTR[1]).html(
     `<input type='text' class='form-control'  value='${title}' sid='${projid}' id='editPName'>`
@@ -164,6 +165,10 @@ $(document).on("click", ".editProj", function () {
   $(getTR[3]).html(`<select class="form-select" id="buicEdit" sid='${projid}'>
                         ${buicEdit}
                       
+                    </select>`);
+  $(getTR[4]).html(`<select class="form-select" id="editPCategory" sid='${projid}'>
+                        <option value="0">KHI Direct</option>
+                        <option value="1">KHI Indirect</option>
                     </select>`);
 
   $($("#projTable").find("button")).prop("disabled", true);
@@ -176,6 +181,7 @@ $(document).on("click", ".editProj", function () {
         <i class='fa fa-ban' ></i>
         </button>`);
   $("#buicEdit").val(`${buic}`);
+  $("#editPCategory").val(category === "KHI Indirect" ? "1" : "0");
 });
 $(document).on("click", "#itemPage", function () {
   $(".project").addClass("d-none");
@@ -476,6 +482,7 @@ function projRow(projArrayElement) {
   var trID = projArrayElement["projID"] || "";
   var iOrder = projArrayElement["projOrder"] || "";
   var iBU = projArrayElement["projBUIC"] || "";
+  var iCategory = projectCategoryLabel(projArrayElement);
   var iActive = projArrayElement["projActive"] || "";
   var draggable = "mover";
   var activeStatus = "checked";
@@ -509,9 +516,21 @@ function projRow(projArrayElement) {
   <td>${iTitle}</td>
   <td>${iOrder}</td>
   <td>${iBU}</td>
+  <td>${iCategory}</td>
   ${nonDefaults}
 </tr>`;
   $("#projTable").append(addString);
+}
+function projectCategoryLabel(project) {
+  if (
+    String(project["projDirect"]) === "0" ||
+    isDefaultProject(project["projID"])
+  ) {
+    return "KDT Indirect";
+  }
+  return String(project["projKHIIndirect"]) === "1"
+    ? "KHI Indirect"
+    : "KHI Direct";
 }
 function ifEditable(trID) {
   //check if non default
@@ -684,6 +703,11 @@ function addProject() {
   var grp = $("#myGroup").val();
   var orderNum = $("#projOrder").val();
   var buic = $("#projBUIC").val();
+  var khiIndirect = $("#projCategory").val();
+  if (khiIndirect !== "0" && khiIndirect !== "1") {
+    alert("Select a category");
+    return;
+  }
   $.post(
     "ajax/insert_project.php",
     {
@@ -691,6 +715,7 @@ function addProject() {
       grp: grp,
       orderNum: orderNum,
       buic: buic,
+      khiIndirect: khiIndirect,
     },
     function (data) {
       if (data.trim().length != "0") {
@@ -732,6 +757,11 @@ function updateProject(projID) {
   var editPName = $("#editPName").val();
   var editPOrder = $("#editPOrder").val();
   var editPBUIC = $("#buicEdit").val();
+  var khiIndirect = $("#editPCategory").val();
+  if (khiIndirect !== "0" && khiIndirect !== "1") {
+    alert("Select a category");
+    return;
+  }
   $.post(
     "ajax/update_project.php",
     {
@@ -739,8 +769,12 @@ function updateProject(projID) {
       editPName: editPName,
       editPOrder: editPOrder,
       editPBUIC: editPBUIC,
+      khiIndirect: khiIndirect,
     },
     function (data) {
+      if (data.trim().length != "0") {
+        alert(data.trim());
+      }
       getProjects();
     }
   );
@@ -865,6 +899,7 @@ function clearPModal() {
   $("#projTitle").val("");
   $("#projOrder").val("");
   $("#projBUIC").val("");
+  $("#projCategory").val("0");
 }
 function clearIModal() {
   //clear item add modal fields

@@ -6,6 +6,22 @@ Newest work sits under **[Unreleased]** until a version is tagged. Dated section
 
 ---
 
+## [1.5.9] - 2026-12-09
+
+JMC can mark a user-added project as KHI Direct or KHI Indirect. Existing user projects stay KHI Direct. Default projects stay KDT Indirect.
+
+### Added
+
+- **Job Manhour Category** (`JMC/`): the add form asks for KHI Direct or KHI Indirect. KHI Direct is preselected. Editing a user project can switch either way. The project list shows the category
+- **Migration** (`SQL/migrations/20261209_add_khi_indirect.php`): adds `projectstable.fldKHIIndirect`. `0` is KHI Direct and `1` is KHI Indirect. `fldDirect` is unchanged
+
+### Notes
+
+- Run `php SQL/migrations/20261209_add_khi_indirect.php` before using the new category. Existing user projects stay KHI Direct
+- Reports still treat every non-default project as direct. JMC Import does not set the new column, so imported projects stay KHI Direct
+
+---
+
 ## [1.5.8] - 2026-12-02
 
 Clicking a group row in the Careless Mistakes Report shows that group's employees again.

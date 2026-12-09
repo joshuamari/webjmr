@@ -157,6 +157,7 @@ CREATE TABLE `projectstable` (
   `fldOrder` varchar(100) DEFAULT NULL,
   `fldBUIC` varchar(100) DEFAULT NULL,
   `fldDirect` int(1) NOT NULL DEFAULT 1,
+  `fldKHIIndirect` tinyint(1) NOT NULL DEFAULT 0,
   `fldGroup` varchar(100) DEFAULT NULL,
   `fldActive` int(1) NOT NULL DEFAULT 1,
   `fldPriority` bigint(20) NOT NULL,

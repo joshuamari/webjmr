@@ -219,6 +219,13 @@ require_once __DIR__ . '/lib/assets.php';
                   role="alert"
                 ></span>
               </div>
+              <div class="col-12 mb-2">
+                <label for="projCategory" class="form-label">Category</label>
+                <select class="form-select" id="projCategory" required>
+                  <option value="0" selected>KHI Direct</option>
+                  <option value="1">KHI Indirect</option>
+                </select>
+              </div>
             </div>
           </div>
           <div class="modal-footer">
@@ -827,7 +834,7 @@ require_once __DIR__ . '/lib/assets.php';
                         type="search"
                         id="searchProj"
                         class="form-control"
-                        placeholder="Search project, order #, or BU..."
+                        placeholder="Search project, order #, BU, or category..."
                         aria-label="Search projects"
                       />
                     </div>
@@ -841,6 +848,7 @@ require_once __DIR__ . '/lib/assets.php';
                         <th>Title</th>
                         <th>Order #</th>
                         <th>BU in Charge</th>
+                        <th>Category</th>
                         <th>Active</th>
                         <th>Option</th>
                       </tr>
@@ -856,6 +864,7 @@ require_once __DIR__ . '/lib/assets.php';
                         <td>40ft Liquid Hydrogen Container</td>
                         <td>61H2G01</td>
                         <td>CRY</td>
+                        <td>KHI Direct</td>
                         <td>
                           <div class="form-check form-switch p-0">
                             <input
@@ -889,6 +898,7 @@ require_once __DIR__ . '/lib/assets.php';
                         <td>Nitric Acid Plant Estimation</td>
                         <td>61R2239-E120</td>
                         <td>CHE</td>
+                        <td>KHI Direct</td>
                         <td>
                           <div class="form-check form-switch p-0">
                             <input
@@ -922,6 +932,7 @@ require_once __DIR__ . '/lib/assets.php';
                         <td>Procurement Training Step-2</td>
                         <td>61W2241-P430</td>
                         <td>CHE</td>
+                        <td>KHI Direct</td>
                         <td>
                           <div class="form-check form-switch p-0">
                             <input

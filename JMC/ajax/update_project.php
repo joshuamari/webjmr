@@ -19,10 +19,32 @@ $buic=NULL;
 if(!empty($_REQUEST['editPBUIC'])){
     $buic=$_REQUEST['editPBUIC'];
 }
+$khiIndirect=NULL;
+if(isset($_REQUEST['khiIndirect']) && ($_REQUEST['khiIndirect']==='0' || $_REQUEST['khiIndirect']==='1')){
+    $khiIndirect=(int)$_REQUEST['khiIndirect'];
+}
+if($khiIndirect===NULL){
+    echo "Select a category";
+    exit;
+}
 #endregion
 #region Update Query
-$updateQ="UPDATE projectstable SET fldProject=:projName,fldOrder=:orderNum,fldBUIC=:buic WHERE fldID=:id";
+$directStmt=$connwebjmr->prepare("SELECT fldDirect FROM projectstable WHERE fldID=:id AND fldDelete='0'");
+$directStmt->execute([":id"=>$id]);
+$fldDirect=$directStmt->fetchColumn();
+if($fldDirect===false){
+    echo "Project not found";
+    exit;
+}
+if((int)$fldDirect===0){
+    echo "Default projects stay KDT Indirect";
+    exit;
+}
+$updateQ="UPDATE projectstable SET fldProject=:projName,fldOrder=:orderNum,fldBUIC=:buic,fldKHIIndirect=:khiIndirect WHERE fldID=:id";
 $updateStmt=$connwebjmr->prepare($updateQ);
-$updateStmt->execute([":projName"=>$projName,":orderNum"=>$orderNum,":buic"=>$buic,":id"=>$id]);
+$updated=$updateStmt->execute([":projName"=>$projName,":orderNum"=>$orderNum,":buic"=>$buic,":khiIndirect"=>$khiIndirect,":id"=>$id]);
+if(!$updated){
+    echo "Could not update project";
+}
 #endregion
 ?>
