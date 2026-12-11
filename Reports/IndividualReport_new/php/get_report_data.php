@@ -69,8 +69,7 @@ $excludeStmt = '';
 if (isset($_POST['exclude'])) {
     $exclude = json_decode($_POST['exclude']);
     if ($exclude) {
-        // $excludeStmt = ' AND (pt.fldDirect<>0 OR pt.fldID = 6)';
-        $excludeStmt = ' AND (pt.fldDirect<>0)';
+        $excludeStmt = ' AND (pt.fldDirect<>0 OR pt.fldID = :leaveID)';
     }
 }
 $hoursChecked = FALSE;
@@ -99,6 +98,9 @@ $reportStmt = $connwebjmr->prepare($reportQ);
 
 #region main
 $reportParams = [":ymSelect" => "$ymSelect%", ":empSelect" => $empSelect, ":amTow" => $amT, ":pmTow" => $pmT];
+if ($exclude) {
+    $reportParams[":leaveID"] = $leaveID;
+}
 if (!$ogp) {
     $reportParams[":groupSel"] = $groupSel;
 }
@@ -199,6 +201,10 @@ if ($reportStmt->rowCount() > 0) {
         } else if ($isHalf == $amT) {
             $half = 'am';
         }
+        $leave = '';
+        if ($isLeave) {
+            $leave = $half !== '' ? $half : 'whole';
+        }
         $entryKey = implode("\x1e", [
             (string)$projid,
             isset($rep['itemid']) ? (string)$rep['itemid'] : '',
@@ -225,6 +231,7 @@ if ($reportStmt->rowCount() > 0) {
     'buic'  => $buic,
     'indirect' => $indirect,
     'half'  => $half,
+    'leave' => $leave,
 ];
     }
     foreach ($reportData['data'] as $repDate => $entries) {

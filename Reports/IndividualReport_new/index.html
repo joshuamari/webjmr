@@ -18,7 +18,8 @@
     <script src="js/jquery.js"></script>
     <script src="js/jquery.inview.min.js"></script>
     <script src="js/bootstrap.min.js"></script>
-    <script src="js/individual.js?v=202611271232"></script>
+    <script src="js/tableToExcel.js"></script>
+    <script src="js/individual.js?v=202612080939"></script>
     <!-- <script src="js/jquery.table2excel.js"></script> -->
     <script>
       var busterCall = [
@@ -222,7 +223,10 @@
           >
             Cancel
           </button>
-          <button type="button" class="btn btn-O" id="save">Continue</button>
+          <button type="button" class="btn btn-O" id="save">Save as PDF</button>
+          <button type="button" class="btn btn-1" id="excel">
+            Save as Excel
+          </button>
         </div>
       </div>
     </div>
@@ -386,12 +390,34 @@
                         class="checkbox"
                         type="checkbox"
                         value=""
+                        id="excludePIC"
+                      />
+                      <label class="form-check-label" for="excludePIC">
+                        Exclude PIC Column
+                      </label>
+                    </div>
+                    <div class="mb-3 d-flex align-items-center gap-2">
+                      <input
+                        class="checkbox"
+                        type="checkbox"
+                        value=""
+                        id="excludeLeave"
+                      />
+                      <label class="form-check-label" for="excludeLeave">
+                        Exclude Leave
+                      </label>
+                    </div>
+                    <!-- <div class="mb-3 d-flex align-items-center gap-2">
+                      <input
+                        class="checkbox"
+                        type="checkbox"
+                        value=""
                         id="withTokens"
                       />
                       <label class="form-check-label" for="withTokens">
                         With Token Option
                       </label>
-                    </div>
+                    </div> -->
                   </div>
 
                   <div class="d-flex flex-column gap-2">
@@ -406,7 +432,7 @@
                         Include OGP (Other Group Projects)
                       </label>
                     </div>
-                    <div class="mb-3 d-flex align-items-center gap-2">
+                    <!-- <div class="mb-3 d-flex align-items-center gap-2">
                       <input
                         class="checkbox"
                         type="checkbox"
@@ -415,6 +441,28 @@
                       />
                       <label class="form-check-label" for="excludePIC">
                         Exclude PIC Column
+                      </label>
+                    </div> -->
+                    <div class="mb-3 d-flex align-items-center gap-2">
+                      <input
+                        class="checkbox"
+                        type="checkbox"
+                        value=""
+                        id="singleRowDesc"
+                      />
+                      <label class="form-check-label" for="singleRowDesc">
+                        Single Row Description
+                      </label>
+                    </div>
+                    <div class="mb-3 d-flex align-items-center gap-2">
+                      <input
+                        class="checkbox"
+                        type="checkbox"
+                        value=""
+                        id="withTokens"
+                      />
+                      <label class="form-check-label" for="withTokens">
+                        With Token Option
                       </label>
                     </div>
                   </div>
@@ -537,7 +585,7 @@
                     id="buicFilter"
                     class="list-items list-unstyled mt-2 mb-0 rounded-2 p-2"
                   >
-                    <li class="item rounded-1 gap-2" data-buic="all">
+                    <li class="item rounded-1 gap-2 checked" data-buic="all">
                       <span class="checkboxx">
                         <i class="bx bx-check text-white"></i>
                       </span>
@@ -793,16 +841,18 @@
                   <td class="nan"></td>
                   <!-- <td class="nan"></td> -->
 
-                  <td colspan="2" id="notes" class="text-uppercase fw-bold">
-                    BU in Charge :
-                  </td>
+                  <td
+                    colspan="2"
+                    id="notes"
+                    class="text-uppercase fw-bold"
+                  ></td>
                 </tr>
               </tbody>
             </table>
           </div>
           <div
             class="tokenTable d-none d-flex justify-content-center"
-            style="margin-top: 18px"
+            style="margin-top: 36px"
           >
             <table
               class="tok"

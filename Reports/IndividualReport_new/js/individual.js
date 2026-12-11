@@ -75,6 +75,9 @@ checkLogin()
 
 const { jsPDF } = globalThis.jspdf;
 //#region BINDS
+$(document).on("click", "#excel", function () {
+  saveToExcel();
+});
 $(document).on("click", "#save", function () {
   if ($("#khiName").val().trim() === "") {
     $("#khiBy").text("");
@@ -180,6 +183,7 @@ $(document).on("click", "#selCol .item", function () {
 });
 $(document).on("click", "#buicFilter .item", function (event) {
   event.stopPropagation();
+  buicTouched = true;
   const choice = $(this).attr("data-buic");
   if (choice === "all") {
     $("#buicFilter .item").removeClass("checked");
@@ -304,6 +308,14 @@ $(document).on("click", "#totOnly", function () {
     });
   $(".btn-close").click();
 });
+$(document).on("change", "#excludeLeave", function () {
+  if (!latestRepdata) return;
+  createTable(filterByBuic(latestRepdata, selectedBuics()));
+});
+$(document).on("change", "#singleRowDesc", function () {
+  if (!latestRepdata) return;
+  createTable(filterByBuic(latestRepdata, selectedBuics()));
+});
 $(document).on("change", "#excludePIC", function () {
   getReportData()
     .then((repdata) => {
@@ -401,6 +413,77 @@ function countToken() {
   isAllTokeChecked();
   totalCost();
 }
+function excludeLeaveRows(entries) {
+  if (!$("#excludeLeave").prop("checked") || !entries || !entries[0])
+    return entries;
+  var wholeDay = false;
+  var kept = [];
+  entries.forEach(function (entry) {
+    if (!entry) return;
+    if (entry.leave) {
+      if (entry.leave === "whole") wholeDay = true;
+      return;
+    }
+    kept.push(entry);
+  });
+  if (kept.length) return kept;
+  if (!wholeDay) return [null];
+  return [
+    {
+      desc: "- - - - -",
+      hours: "-",
+      ot: " ",
+      order: "",
+      khic: "",
+      start: "-",
+      end: "-",
+    },
+  ];
+}
+function dropKdtLeaveRows(entries) {
+  if (!$("#excludeKDT").prop("checked") || !entries || !entries[0])
+    return entries;
+  var kept = entries.filter(function (entry) {
+    return entry && !entry.leave;
+  });
+  return kept.length ? kept : [null];
+}
+function combineDayEntries(entries) {
+  if (!$("#singleRowDesc").prop("checked") || !entries || !entries[0])
+    return entries;
+  var descs = [];
+  var hours = 0;
+  var ot = 0;
+  var hasHours = false;
+  var hourMark = false;
+  var order = "";
+  var khic = "";
+  entries.forEach(function (entry) {
+    if (!entry) return;
+    if (entry.desc) descs.push(entry.desc);
+    if (entry.hours === "-") hourMark = true;
+    var entryHours = parseFloat(entry.hours);
+    if (!isNaN(entryHours)) {
+      hours += entryHours;
+      hasHours = true;
+    }
+    var entryOt = parseFloat(entry.ot);
+    if (!isNaN(entryOt)) ot += entryOt;
+    if (!order && entry.order) order = entry.order;
+    if (!khic && entry.khic) khic = entry.khic;
+  });
+  return [
+    {
+      desc: descs.join(" | "),
+      hours: hasHours ? hours : hourMark ? "-" : " ",
+      ot: hasHours ? ot : " ",
+      order: order,
+      khic: khic,
+      start: entries[0].start,
+      end: entries[0].end,
+    },
+  ];
+}
 function createTable(repdata) {
   var keptTokens = tokens.slice();
   $("#toPrint").removeClass("is-hidden");
@@ -438,7 +521,10 @@ function createTable(repdata) {
   var groupHeaders = tokenChecked === true ? specialHeader : commonHeader;
   var notesSpan = hidePic && !tokenChecked ? 1 : 2;
   $("#notes").attr("colspan", notesSpan);
-  $("#appendBefore .nan").css("display", notesSpan === 1 ? "none" : "table-cell");
+  $("#appendBefore .nan").css(
+    "display",
+    notesSpan === 1 ? "none" : "table-cell",
+  );
   $("#notes").css({
     "text-align": notesSpan === 1 ? "right" : "left",
     "padding-right": notesSpan === 1 ? "5px" : "0",
@@ -562,9 +648,10 @@ function createTable(repdata) {
     const entries =
       repdata && repdata[key] && repdata[key].length ? repdata[key] : [null];
     applyDayClock(entries);
-    const span = entries.length;
+    const rows = combineDayEntries(dropKdtLeaveRows(excludeLeaveRows(entries)));
+    const span = rows.length;
 
-    entries.forEach((entry, index) => {
+    rows.forEach((entry, index) => {
       const cellText = (value) => (value == null || value === "" ? " " : value);
       const manHour = cellText(entry && entry.hours);
       const overtime = cellText(entry && entry.ot);
@@ -585,7 +672,7 @@ function createTable(repdata) {
         tokenChecked === true ? `<td class="jn">${jobNum}</td>` : "";
       const invopMPM =
         tokenChecked === true
-          ? `<td class="invop">${String(manHour).trim() ? invop : ""}</td>`
+          ? `<td class="invop">${isNaN(parseFloat(manHour)) ? "" : invop}</td>`
           : "";
       const picCell = hidePic ? "" : `<td class="pic">${pic}</td>`;
 
@@ -914,6 +1001,335 @@ function keepMergedCells(root) {
       );
     });
   });
+}
+function reportHeadRows() {
+  var rows = [];
+  $("#toPrint table thead tr").each(function () {
+    var row = [];
+    $(this)
+      .children("th")
+      .each(function () {
+        row.push({
+          label: $(this).text().replace(/\s+/g, " ").trim(),
+          rowspan: parseInt(this.getAttribute("rowspan"), 10) || 1,
+          colspan: parseInt(this.getAttribute("colspan"), 10) || 1,
+        });
+      });
+    rows.push(row);
+  });
+  function insertColumn(label, beforeLabel) {
+    var head = rows[0];
+    if (!head) return;
+    var already = rows.some(function (row) {
+      return row.some(function (cell) {
+        return cell.label === label;
+      });
+    });
+    if (already) return;
+    var column = { label: label, rowspan: 2, colspan: 1 };
+    var at = head.findIndex(function (cell) {
+      return cell.label === beforeLabel;
+    });
+    if (at === -1) head.push(column);
+    else head.splice(at, 0, column);
+  }
+  insertColumn("JOB NUMBER", "DESCRIPTION");
+  insertColumn("INV. OP.", "PERSON IN-CHARGE");
+  return rows;
+}
+var excelBorder = {
+  top: { style: "thin" },
+  left: { style: "thin" },
+  bottom: { style: "thin" },
+  right: { style: "thin" },
+};
+var weekendFill = {
+  type: "pattern",
+  pattern: "solid",
+  fgColor: { argb: "FFC4C4C4" },
+};
+function sheetText(value) {
+  return String(value == null ? "" : value)
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function writeExcelCell(sheet, row, col, value, options) {
+  options = options || {};
+  var rowspan = options.rowspan || 1;
+  var colspan = options.colspan || 1;
+  var cell = sheet.getCell(row, col);
+  cell.value = value == null ? "" : value;
+  cell.alignment = {
+    horizontal: options.align || "center",
+    vertical: "middle",
+    wrapText: true,
+  };
+  if (options.font) cell.font = options.font;
+  if (options.fill) {
+    for (var fr = row; fr < row + rowspan; fr++) {
+      for (var fc = col; fc < col + colspan; fc++) {
+        sheet.getCell(fr, fc).fill = options.fill;
+      }
+    }
+  }
+  if (options.border !== false) {
+    for (var r = row; r < row + rowspan; r++) {
+      for (var c = col; c < col + colspan; c++) {
+        sheet.getCell(r, c).border = excelBorder;
+      }
+    }
+  }
+  if (rowspan > 1 || colspan > 1) {
+    sheet.mergeCells(row, col, row + rowspan - 1, col + colspan - 1);
+  }
+}
+function writeReportHead(sheet, startRow) {
+  var occupied = [];
+  var columns = {};
+  var headerDepth = 0;
+  var columnWidths = {
+    DATE: 16,
+    TIME: 12,
+    IN: 12,
+    OUT: 12,
+    "MAN HOUR": 12,
+    "OVER TIME": 12,
+    "JOB NUMBER": 25,
+    DESCRIPTION: 72,
+    "INV. OP.": 12,
+    "PERSON IN-CHARGE": 35,
+  };
+  reportHeadRows().forEach(function (headRow, rIndex) {
+    var col = 1;
+    headRow.forEach(function (headCell) {
+      var row = startRow + rIndex;
+      while (occupied[row] && occupied[row][col]) col += 1;
+      var rowspan = headCell.rowspan;
+      var colspan = headCell.colspan;
+      var label = headCell.label;
+      columns[label] = col;
+      headerDepth = Math.max(headerDepth, rIndex + rowspan);
+      var cell = sheet.getCell(row, col);
+      cell.value = label;
+      if (columnWidths[label]) {
+        for (var widthCol = col; widthCol < col + colspan; widthCol++) {
+          sheet.getColumn(widthCol).width = columnWidths[label];
+        }
+      }
+      cell.alignment = {
+        horizontal: "center",
+        vertical: "middle",
+        wrapText: true,
+      };
+      cell.font = { bold: true, size: 10 };
+      for (var rr = row; rr < row + rowspan; rr++) {
+        occupied[rr] = occupied[rr] || [];
+        for (var cc = col; cc < col + colspan; cc++) {
+          occupied[rr][cc] = true;
+          sheet.getCell(rr, cc).border = excelBorder;
+        }
+      }
+      if (rowspan > 1 || colspan > 1) {
+        sheet.mergeCells(row, col, row + rowspan - 1, col + colspan - 1);
+      }
+      col += colspan;
+    });
+  });
+  return { columns: columns, nextRow: startRow + headerDepth };
+}
+function writeInvOp(sheet, row, col, tokenOn, line, fill) {
+  var mark = "☐";
+  if (tokenOn) {
+    var box = line.find(".toke");
+    if (!box.length) mark = "";
+    else if (box.hasClass("checked")) mark = "☑";
+  }
+  writeExcelCell(sheet, row, col, mark, {
+    font: { name: "Segoe UI Symbol", size: 14 },
+    fill: fill,
+  });
+}
+function writeMonthRows(sheet, columns, startRow) {
+  var tokenOn = $("#withTokens").prop("checked");
+  var lines = $("#toPrint tbody tr, .extra-page tbody tr")
+    .not("#appendBefore")
+    .toArray();
+  var excelRow = startRow;
+  var index = 0;
+  while (index < lines.length) {
+    var first = $(lines[index]);
+    var spanned = first.children("td[rowspan]");
+    var span = spanned.length
+      ? parseInt(spanned.first().attr("rowspan"), 10) || 1
+      : 1;
+    if (index + span > lines.length) span = lines.length - index;
+    var gridSpan = 0;
+    for (var look = 0; look < span; look++) {
+      var lookLine = $(lines[index + look]);
+      var lookDate = look === 0 ? sheetText(spanned.eq(0).text()) : "";
+      var lookWork =
+        sheetText(lookLine.find("td.mh").text()) !== "" ||
+        sheetText(lookLine.find("td.ot").text()) !== "" ||
+        sheetText(lookLine.find("td.des").text()) !== "";
+      if (lookDate === "" && !lookWork) break;
+      gridSpan = look + 1;
+    }
+    for (var offset = 0; offset < span; offset++) {
+      var line = $(lines[index + offset]);
+      var row = excelRow + offset;
+      var onGrid = offset < gridSpan;
+      var cellBorder = onGrid ? undefined : false;
+      var fill = onGrid && line.hasClass("weekend") ? weekendFill : undefined;
+      if (offset === 0 && spanned.length) {
+        writeExcelCell(sheet, row, columns.DATE, sheetText(spanned.eq(0).text()), {
+          rowspan: gridSpan || 1,
+          border: cellBorder,
+          fill: fill,
+        });
+        writeExcelCell(sheet, row, columns.IN, sheetText(spanned.eq(1).text()), {
+          rowspan: gridSpan || 1,
+          border: cellBorder,
+          fill: fill,
+        });
+        writeExcelCell(sheet, row, columns.OUT, sheetText(spanned.eq(2).text()), {
+          rowspan: gridSpan || 1,
+          border: cellBorder,
+          fill: fill,
+        });
+      }
+      writeExcelCell(
+        sheet,
+        row,
+        columns["MAN HOUR"],
+        sheetText(line.find("td.mh").text()),
+        { border: cellBorder, fill: fill },
+      );
+      writeExcelCell(
+        sheet,
+        row,
+        columns["OVER TIME"],
+        sheetText(line.find("td.ot").text()),
+        { border: cellBorder, fill: fill },
+      );
+      writeExcelCell(
+        sheet,
+        row,
+        columns["JOB NUMBER"],
+        tokenOn ? sheetText(line.find("td.jn").text()) : "",
+        { border: cellBorder, fill: fill },
+      );
+      writeExcelCell(
+        sheet,
+        row,
+        columns.DESCRIPTION,
+        sheetText(line.find("td.des").text()),
+        { align: "left", border: cellBorder, fill: fill },
+      );
+      if (onGrid) writeInvOp(sheet, row, columns["INV. OP."], tokenOn, line, fill);
+      if (columns["PERSON IN-CHARGE"]) {
+        writeExcelCell(
+          sheet,
+          row,
+          columns["PERSON IN-CHARGE"],
+          sheetText(line.find("td.pic").text()),
+          { border: cellBorder, fill: fill },
+        );
+      }
+    }
+    excelRow += span;
+    index += span;
+  }
+  var lastCol = 1;
+  Object.keys(columns).forEach(function (key) {
+    if (columns[key] > lastCol) lastCol = columns[key];
+  });
+  var lastDayRow = startRow - 1;
+  for (var scan = startRow; scan < excelRow; scan++) {
+    var dateCell = sheet.getCell(scan, columns.DATE);
+    var dateIsMaster =
+      !dateCell.isMerged ||
+      (dateCell.master && dateCell.master.address === dateCell.address);
+    var dateVal = dateIsMaster ? sheetText(dateCell.value) : "";
+    var hourVal = sheetText(sheet.getCell(scan, columns["MAN HOUR"]).value);
+    var otVal = sheetText(sheet.getCell(scan, columns["OVER TIME"]).value);
+    var descVal = sheetText(sheet.getCell(scan, columns.DESCRIPTION).value);
+    if (dateVal || hourVal || otVal || descVal) lastDayRow = scan;
+  }
+  for (var blank = lastDayRow + 1; blank < excelRow; blank++) {
+    for (var col = 1; col <= lastCol; col++) {
+      var open = sheet.getCell(blank, col);
+      if (open.isMerged && open.master && open.master.address !== open.address) {
+        continue;
+      }
+      open.value = null;
+      open.border = {};
+    }
+  }
+  writeExcelCell(sheet, excelRow, columns.DATE, "TOTAL HOURS", {
+    colspan: columns.OUT - columns.DATE + 1,
+    font: { bold: true },
+  });
+  writeExcelCell(sheet, excelRow, columns["MAN HOUR"], sheetText($("#totalMH").text()), {
+    font: { bold: true },
+  });
+  writeExcelCell(
+    sheet,
+    excelRow,
+    columns["OVER TIME"],
+    sheetText($("#totalOT").text()),
+    { font: { bold: true } },
+  );
+  for (var openCol = columns["OVER TIME"] + 1; openCol <= lastCol; openCol++) {
+    var openTotal = sheet.getCell(excelRow, openCol);
+    openTotal.value = openCol === columns.DESCRIPTION ? sheetText($("#notes").text()) : null;
+    openTotal.border = {};
+    if (openCol === columns.DESCRIPTION) {
+      openTotal.font = { bold: true };
+      openTotal.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
+    }
+  }
+  return excelRow + 1;
+}
+function writeTokenTable(sheet, startRow) {
+  var fields = [
+    ["Inventor Total Days", 1, $("#invDays").text()],
+    ["Token Rate", 1, $("#invToken").text()],
+    ["Unit Rate (Yen)", 2, $("#invUnit").text()],
+    ["Total Cost (Yen)", 2, $("#invTotal").text()],
+  ];
+  var col = 1;
+  fields.forEach(function (field) {
+    writeExcelCell(sheet, startRow, col, field[0], {
+      colspan: field[1],
+      font: { bold: true },
+    });
+    writeExcelCell(sheet, startRow + 1, col, sheetText(field[2]), {
+      colspan: field[1],
+      font: { bold: true },
+    });
+    col += field[1];
+  });
+}
+function saveToExcel() {
+  var book = TableToExcel.initWorkBook();
+  var sheet = TableToExcel.initSheet(book, "Monthly Individual Report");
+  var info = [
+    ["Name", $("#viewName").text()],
+    ["KDT Group", $("#viewGroup").text()],
+    ["Month, Year", $("#viewDate").text()],
+    ["Location", $("#viewLoc").text()],
+  ];
+  info.forEach(function (row, index) {
+    var label = sheet.getCell(index + 1, 1);
+    var value = sheet.getCell(index + 1, 2);
+    label.value = row[0];
+    value.value = row[1];
+    value.font = { bold: true };
+  });
+  var head = writeReportHead(sheet, info.length + 3);
+  var afterTable = writeMonthRows(sheet, head.columns, head.nextRow);
+  writeTokenTable(sheet, afterTable + 1);
+  TableToExcel.save(book, "Monthly_Individual_Report.xlsx");
 }
 function saveToPDF() {
   $(".custom-checkbox:not(.checked)").addClass("d-none");
@@ -1261,7 +1677,8 @@ function formatClock(minutes) {
   return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
 }
 function applyDayClock(entries) {
-  if (!entries || !entries[0] || !crtime || !crtime.Time || !crtime.Time.start) return;
+  if (!entries || !entries[0] || !crtime || !crtime.Time || !crtime.Time.start)
+    return;
   var manHours = 0;
   entries.forEach(function (entry) {
     var hours = entry && parseFloat(entry.hours);
@@ -1291,10 +1708,20 @@ function applyDayClock(entries) {
     startMin = lunchEnd;
   }
   var endMin = startMin + manHours * 60;
-  if (lunchStart != null && lunchEnd != null && lunchStart >= startMin && lunchEnd <= endMin) {
+  if (
+    lunchStart != null &&
+    lunchEnd != null &&
+    lunchStart >= startMin &&
+    lunchEnd <= endMin
+  ) {
     endMin += lunchEnd - lunchStart;
   }
-  if (dinnerStart != null && dinnerEnd != null && dinnerStart >= startMin && dinnerEnd <= endMin) {
+  if (
+    dinnerStart != null &&
+    dinnerEnd != null &&
+    dinnerStart >= startMin &&
+    dinnerEnd <= endMin
+  ) {
     endMin += dinnerEnd - dinnerStart;
   }
   var startText = formatClock(startMin);
@@ -1313,6 +1740,7 @@ function formatBuic(codes) {
 }
 let latestRepdata = null;
 let latestBuic = [];
+let buicTouched = false;
 function selectedBuics() {
   return $("#buicFilter .item.checked")
     .map(function () {
@@ -1321,7 +1749,8 @@ function selectedBuics() {
     .get();
 }
 function filterByBuic(repdata, filters) {
-  if (!repdata || !filters.length || filters.indexOf("all") !== -1) return repdata;
+  if (!repdata || !filters.length || filters.indexOf("all") !== -1)
+    return repdata;
   const filtered = {};
   Object.keys(repdata).forEach((day) => {
     const entries = (repdata[day] || []).filter((entry) => {
@@ -1336,7 +1765,7 @@ function filterByBuic(repdata, filters) {
 function updateBuicButton() {
   const selected = selectedBuics();
   const labels = { all: "ALL", kdt: "KDT" };
-  if (!selected.length) {
+  if (!buicTouched || !selected.length) {
     $("#buicList .buic-btn").text("Select BU in Charge");
     return;
   }
@@ -1350,7 +1779,9 @@ function updateBuicButton() {
 }
 function renderBuicOptions(codes) {
   const available = ["all", "kdt"].concat(codes || []);
-  const current = selectedBuics().filter((code) => available.indexOf(code) !== -1);
+  const current = selectedBuics().filter(
+    (code) => available.indexOf(code) !== -1,
+  );
   const labels = { all: "ALL", kdt: "KDT" };
   $("#buicFilter").html(
     available
@@ -1367,15 +1798,19 @@ function renderBuicOptions(codes) {
   updateBuicButton();
 }
 function setBuicNote(filters, allCodes) {
+  const specific = (filters || []).filter((code) => code && code !== "all");
   let buicText = "";
-  if (!filters.length || filters.indexOf("all") !== -1) {
-    buicText = formatBuic(allCodes);
-  } else {
+  if (specific.length) {
     buicText = formatBuic(
-      filters.map((code) => (code === "kdt" ? "KDT" : code)),
+      specific.map((code) => (code === "kdt" ? "KDT" : code)),
     );
+  } else if (
+    $("#excludeKDT").is(":checked") ||
+    $("#includeOGP").is(":checked")
+  ) {
+    buicText = formatBuic(allCodes);
   }
-  $("#notes").text(buicText ? "BU in Charge : " + buicText : "BU in Charge :");
+  $("#notes").text(buicText ? "BU in Charge : " + buicText : "");
 }
 function showBuicReport() {
   const filters = selectedBuics();
