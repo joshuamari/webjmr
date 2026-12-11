@@ -19,7 +19,7 @@
     <script src="js/jquery.inview.min.js"></script>
     <script src="js/bootstrap.min.js"></script>
     <script src="js/tableToExcel.js"></script>
-    <script src="js/individual.js?v=202612080939"></script>
+    <script src="js/individual.js?v=202612111325"></script>
     <!-- <script src="js/jquery.table2excel.js"></script> -->
     <script>
       var busterCall = [
@@ -589,6 +589,62 @@
                       <span class="item-text">KDT</span>
                     </li>
                   </ul>
+                  <div class="mb-1 mt-3 position-relative">
+                    <div style="width: max-content" class="position-relative">
+                      <div
+                        class="d-flex gap-1 align-items-center position-relative"
+                        id="howttoBuic"
+                        style="
+                          color: var(--main-blue);
+                          font-size: 14px;
+                          width: max-content;
+                        "
+                      >
+                        <i
+                          class="bx bx-help-circle fs-5"
+                          style="color: var(--main-blue)"
+                          role="button"
+                        ></i>
+                        <p class="m-0" role="button">What is BU in Charge?</p>
+                      </div>
+                      <div
+                        class="position-absolute start-0 shadow rounded-2 visually-hidden"
+                        id="buicInstruction"
+                        style="
+                          width: 350px;
+                          bottom: 30px;
+                          background-color: #ffffff;
+                        "
+                      >
+                        <div
+                          class="position-relative rounded-2"
+                          style="z-index: 1000; width: 350px"
+                        >
+                          <video
+                            src="./images/BU_In_Charge.mp4"
+                            muted
+                            loop
+                            autoplay
+                            style="
+                              width: 100%;
+                              border-top-left-radius: inherit;
+                              border-top-right-radius: inherit;
+                            "
+                          ></video>
+                          <p class="m-0 p-3" style="font-size: 14px">
+                            <b>BU in Charge</b> is the business unit responsible
+                            for the projects on this report. Select one or more
+                            to filter the projects in the report.
+                          </p>
+                        </div>
+                        <div
+                          class="position-fixed d-block w-100 h-100 top-0 start-0"
+                          style="z-index: 1000"
+                          id="bgBuicInstruction"
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
               <!-- <div class="mb-3 d-flex align-items-center gap-2">
@@ -602,7 +658,85 @@
                   Include OGP (Other Group Projects)
                 </label>
               </div> -->
-              <span class="header">Optional</span>
+              <span class="header">
+                Optional
+                <i
+                  class="bx bx-help-circle"
+                  id="howttoOptional"
+                  role="button"
+                  style="
+                    font-size: 18px;
+                    margin-left: 4px;
+                    vertical-align: middle;
+                  "
+                ></i>
+              </span>
+              <div
+                id="optionalInstruction"
+                class="position-absolute start-0 shadow rounded-2 visually-hidden"
+                style="
+                  width: 350px;
+                  left: 20px !important;
+                  bottom: calc(100% + 20px);
+                  background-color: #ffffff;
+                  z-index: 1001;
+                "
+              >
+                <div class="position-relative rounded-2" style="z-index: 1002">
+                  <video
+                    id="optionalGuideVideo"
+                    src="./images/toke.mp4"
+                    muted
+                    loop
+                    autoplay
+                    style="
+                      width: 100%;
+                      border-top-left-radius: inherit;
+                      border-top-right-radius: inherit;
+                    "
+                  ></video>
+                  <div class="d-flex align-items-center gap-2 px-2 py-3">
+                    <button
+                      type="button"
+                      id="optionalGuidePrev"
+                      class="rounded-circle p-0 d-flex align-items-center justify-content-center border-0 text-white"
+                      style="
+                        width: 32px;
+                        height: 32px;
+                        flex: 0 0 32px;
+                        background-color: #6c757d;
+                      "
+                      aria-label="Previous"
+                    >
+                      <i class="bx bx-chevron-left fs-4"></i>
+                    </button>
+                    <p
+                      class="m-0 p-3 flex-grow-1"
+                      id="optionalGuideText"
+                      style="font-size: 14px; white-space: pre-line"
+                    ></p>
+                    <button
+                      type="button"
+                      id="optionalGuideNext"
+                      class="rounded-circle p-0 d-flex align-items-center justify-content-center border-0 text-white"
+                      style="
+                        width: 32px;
+                        height: 32px;
+                        flex: 0 0 32px;
+                        background-color: #6c757d;
+                      "
+                      aria-label="Next"
+                    >
+                      <i class="bx bx-chevron-right fs-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <div
+                  class="position-fixed d-block w-100 h-100 top-0 start-0"
+                  style="z-index: 1000"
+                  id="bgOptionalInstruction"
+                ></div>
+              </div>
             </div>
 
             <div
