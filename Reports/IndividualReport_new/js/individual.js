@@ -365,6 +365,75 @@ $(document).on("click", "#bgInstruction", function () {
   console.log("boom");
   $("#tokenInstruction").addClass("visually-hidden");
 });
+$(document).on("click", "#howttoBuic", function () {
+  $("#buicInstruction").removeClass("visually-hidden");
+});
+$(document).on("click", "#bgBuicInstruction", function () {
+  $("#buicInstruction").addClass("visually-hidden");
+});
+var optionalGuides = [
+  {
+    title: "Exclude KDT Indirect",
+    text: "- Hides all projects that are considered KDT Indirects.",
+    video: "./images/KDT_Indirect.mp4",
+  },
+  {
+    title: "Exclude PIC Column",
+    text: "- Hides the Person In-Charge column.",
+    video: "./images/PIC_Col.mp4",
+  },
+  {
+    title: "Exclude Leave",
+    text: "- Hides leave rows. AM and PM still set the time in. A whole-day leave shows dashes.",
+    video: "./images/Excl_Leave.mp4",
+  },
+  {
+    title: "Include OGP",
+    text: "- Includes projects logged under other groups.",
+    video: "./images/Inc_OGP.mp4",
+  },
+  {
+    title: "Single Row Description",
+    text: "- Reverts the multi-level display of each projects per day to the single-row display from the old individual report",
+    video: "./images/Single_Row_Desc.mp4",
+  },
+];
+var optionalGuideIndex = 0;
+function showOptionalGuide() {
+  var guide = optionalGuides[optionalGuideIndex];
+  $("#optionalGuideText")
+    .empty()
+    .append($("<span>").addClass("fw-bold").text(guide.title))
+    .append(document.createTextNode(" " + guide.text));
+  var video = document.getElementById("optionalGuideVideo");
+  if (!video) return;
+  var src = guide.video || "./images/toke.mp4";
+  if (video.dataset.guideSrc !== src) {
+    video.dataset.guideSrc = src;
+    video.src = src;
+  }
+  video.play();
+}
+$(document).on("click", "#howttoOptional", function (event) {
+  event.stopPropagation();
+  optionalGuideIndex = 0;
+  showOptionalGuide();
+  $("#optionalInstruction").removeClass("visually-hidden");
+});
+$(document).on("click", "#optionalGuidePrev", function (event) {
+  event.stopPropagation();
+  optionalGuideIndex =
+    (optionalGuideIndex - 1 + optionalGuides.length) % optionalGuides.length;
+  showOptionalGuide();
+});
+$(document).on("click", "#optionalGuideNext", function (event) {
+  event.stopPropagation();
+  optionalGuideIndex = (optionalGuideIndex + 1) % optionalGuides.length;
+  showOptionalGuide();
+});
+$(document).on("click", "#bgOptionalInstruction", function () {
+  $("#optionalInstruction").addClass("visually-hidden");
+});
 $(document).on("input", ".cts", function () {
   var startValue = $(this).val();
   var endValue = $(this).closest(".row").find(".cte").val();
@@ -1033,8 +1102,10 @@ function reportHeadRows() {
     if (at === -1) head.push(column);
     else head.splice(at, 0, column);
   }
-  insertColumn("JOB NUMBER", "DESCRIPTION");
-  insertColumn("INV. OP.", "PERSON IN-CHARGE");
+  if ($("#withTokens").prop("checked")) {
+    insertColumn("JOB NUMBER", "DESCRIPTION");
+    insertColumn("INV. OP.", "PERSON IN-CHARGE");
+  }
   return rows;
 }
 var excelBorder = {
@@ -1181,21 +1252,39 @@ function writeMonthRows(sheet, columns, startRow) {
       var cellBorder = onGrid ? undefined : false;
       var fill = onGrid && line.hasClass("weekend") ? weekendFill : undefined;
       if (offset === 0 && spanned.length) {
-        writeExcelCell(sheet, row, columns.DATE, sheetText(spanned.eq(0).text()), {
-          rowspan: gridSpan || 1,
-          border: cellBorder,
-          fill: fill,
-        });
-        writeExcelCell(sheet, row, columns.IN, sheetText(spanned.eq(1).text()), {
-          rowspan: gridSpan || 1,
-          border: cellBorder,
-          fill: fill,
-        });
-        writeExcelCell(sheet, row, columns.OUT, sheetText(spanned.eq(2).text()), {
-          rowspan: gridSpan || 1,
-          border: cellBorder,
-          fill: fill,
-        });
+        writeExcelCell(
+          sheet,
+          row,
+          columns.DATE,
+          sheetText(spanned.eq(0).text()),
+          {
+            rowspan: gridSpan || 1,
+            border: cellBorder,
+            fill: fill,
+          },
+        );
+        writeExcelCell(
+          sheet,
+          row,
+          columns.IN,
+          sheetText(spanned.eq(1).text()),
+          {
+            rowspan: gridSpan || 1,
+            border: cellBorder,
+            fill: fill,
+          },
+        );
+        writeExcelCell(
+          sheet,
+          row,
+          columns.OUT,
+          sheetText(spanned.eq(2).text()),
+          {
+            rowspan: gridSpan || 1,
+            border: cellBorder,
+            fill: fill,
+          },
+        );
       }
       writeExcelCell(
         sheet,
@@ -1211,13 +1300,15 @@ function writeMonthRows(sheet, columns, startRow) {
         sheetText(line.find("td.ot").text()),
         { border: cellBorder, fill: fill },
       );
-      writeExcelCell(
-        sheet,
-        row,
-        columns["JOB NUMBER"],
-        tokenOn ? sheetText(line.find("td.jn").text()) : "",
-        { border: cellBorder, fill: fill },
-      );
+      if (columns["JOB NUMBER"]) {
+        writeExcelCell(
+          sheet,
+          row,
+          columns["JOB NUMBER"],
+          sheetText(line.find("td.jn").text()),
+          { border: cellBorder, fill: fill },
+        );
+      }
       writeExcelCell(
         sheet,
         row,
@@ -1225,7 +1316,9 @@ function writeMonthRows(sheet, columns, startRow) {
         sheetText(line.find("td.des").text()),
         { align: "left", border: cellBorder, fill: fill },
       );
-      if (onGrid) writeInvOp(sheet, row, columns["INV. OP."], tokenOn, line, fill);
+      if (onGrid && columns["INV. OP."]) {
+        writeInvOp(sheet, row, columns["INV. OP."], tokenOn, line, fill);
+      }
       if (columns["PERSON IN-CHARGE"]) {
         writeExcelCell(
           sheet,
@@ -1258,7 +1351,11 @@ function writeMonthRows(sheet, columns, startRow) {
   for (var blank = lastDayRow + 1; blank < excelRow; blank++) {
     for (var col = 1; col <= lastCol; col++) {
       var open = sheet.getCell(blank, col);
-      if (open.isMerged && open.master && open.master.address !== open.address) {
+      if (
+        open.isMerged &&
+        open.master &&
+        open.master.address !== open.address
+      ) {
         continue;
       }
       open.value = null;
@@ -1269,9 +1366,15 @@ function writeMonthRows(sheet, columns, startRow) {
     colspan: columns.OUT - columns.DATE + 1,
     font: { bold: true },
   });
-  writeExcelCell(sheet, excelRow, columns["MAN HOUR"], sheetText($("#totalMH").text()), {
-    font: { bold: true },
-  });
+  writeExcelCell(
+    sheet,
+    excelRow,
+    columns["MAN HOUR"],
+    sheetText($("#totalMH").text()),
+    {
+      font: { bold: true },
+    },
+  );
   writeExcelCell(
     sheet,
     excelRow,
@@ -1281,11 +1384,16 @@ function writeMonthRows(sheet, columns, startRow) {
   );
   for (var openCol = columns["OVER TIME"] + 1; openCol <= lastCol; openCol++) {
     var openTotal = sheet.getCell(excelRow, openCol);
-    openTotal.value = openCol === columns.DESCRIPTION ? sheetText($("#notes").text()) : null;
+    openTotal.value =
+      openCol === columns.DESCRIPTION ? sheetText($("#notes").text()) : null;
     openTotal.border = {};
     if (openCol === columns.DESCRIPTION) {
       openTotal.font = { bold: true };
-      openTotal.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
+      openTotal.alignment = {
+        horizontal: "left",
+        vertical: "middle",
+        wrapText: true,
+      };
     }
   }
   return excelRow + 1;
@@ -1328,7 +1436,9 @@ function saveToExcel() {
   });
   var head = writeReportHead(sheet, info.length + 3);
   var afterTable = writeMonthRows(sheet, head.columns, head.nextRow);
-  writeTokenTable(sheet, afterTable + 1);
+  if ($("#withTokens").prop("checked")) {
+    writeTokenTable(sheet, afterTable + 1);
+  }
   TableToExcel.save(book, "Monthly_Individual_Report.xlsx");
 }
 function saveToPDF() {
