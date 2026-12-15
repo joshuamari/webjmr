@@ -230,6 +230,29 @@ require_once __DIR__ . '/lib/assets.php';
                 </div>
               </a>
             </div>
+            <?php if (false) : // Hidden until Manhour Category Report is released. ?>
+            <div class="card">
+              <a
+                href="/web-jmr/reports/manhour-overtime"
+                class="text-dark"
+                style="text-decoration: none; height: 100%"
+              >
+                <div class="card-body h-100">
+                  <div
+                    class="icon d-flex align-items-center justify-content-center aspect-square"
+                  >
+                    <i class="bx bx-category fs-3"></i>
+                  </div>
+                  <h5
+                    class="card-text text-center p-3 mb-3 m-0 fs-4 fw-semibold"
+                  >
+                    Manhour Category Report
+                  </h5>
+                  <p class="back-text">MHCAT</p>
+                </div>
+              </a>
+            </div>
+            <?php endif; ?>
             <div class="card">
               <a
                 href="./RDReport/"

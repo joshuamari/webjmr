@@ -813,7 +813,7 @@ require_once __DIR__ . '/lib/assets.php';
                   >
                     <a
                       id="importJMC"
-                      href="/jmcimport/"
+                      href="/web-jmr/jmc"
                       class="btn btn-import fw-bold text-center shadow flex-fill"
                     >
                       <i class="bx bx-import p-0"></i> IMPORT
